@@ -1,9 +1,8 @@
 # GOAL.md — Phase 6 autonomous execution via `/goal`
 
-This file is the **per-turn operating manual** Claude reads each time `/goal`
-re-invokes it during the Phase 6 (Tauri 2 UI rewrite) run. The human pastes the
-short [Condition](#the-condition-paste-this-into-goal) (≤4000 chars) into
-`/goal` once; Claude reads this file at the start of every subsequent turn.
+For the Phase 6 Tauri rewrite, paste the [condition](#the-condition-verbatim-paste-this)
+into `/goal`. Load this manual at startup, after context loss, and when it
+changes. Keep the halt tokens and acceptance gates in force throughout the run.
 
 ---
 
@@ -51,18 +50,12 @@ the very end so you can `tail` the file and grab it.
 
 ## 4. Turn-start ritual (Claude does this first thing every turn)
 
-Before anything else, in this exact order:
+Check the current branch and worktree. Refresh the latest commit, open PRs,
+and M24–M28 gate status when they change or the state is uncertain. Use
+the first milestone with an unchecked gate. Check the turn counter in §5.
+Keep the evaluator's status line current.
 
-1. `cat GOAL.md` (this file) — re-anchor on the operating manual.
-2. `git log --oneline -20` — what already shipped.
-3. `git branch --show-current && git status` — uncommitted work?
-4. `gh pr list --state open --author @me` — open PRs?
-5. Scan `PLAN.md` M24+ Gate sections; the **lowest-numbered milestone with
-   any unchecked `[ ]` Gate item is the current milestone**.
-6. `TaskList` — cross-check against PLAN.md state.
-7. Emit a status line near the top of the turn so the evaluator can see state
-   without scrolling. Exact format:
-   `STATUS: milestone=M{N}, sub={N.M}, branch=<name>, open_prs=<n>, last_commit=<sha>`
+`STATUS: milestone=M{N}, sub={N.M}, branch=<name>, open_prs=<n>, last_commit=<sha>`
 
 If the turn-start ritual surfaces a conflict between PLAN.md state and the
 working tree (e.g. branch says `feat/m24-…` but PLAN.md M24 Gate is all `[x]`)
@@ -77,7 +70,7 @@ Before ending the turn, do **exactly one** of the following:
 1. `cargo fmt && cargo clippy` on touched Rust crates; `pnpm -F desktop lint`
    on touched JS.
 2. Run the most recently relevant `Verify:` command from PLAN.md; it must exit 0.
-3. Commit (Conventional Commit + `Co-Authored-By: Claude` line).
+3. Commit (Conventional Commit).
 4. If on a feature branch, `git push`.
 5. Write a one-line transcript summary: `PROGRESS: <what changed>, next=<next sub-milestone>`.
 6. **Wait on or kill all background shells and subagents** before ending the
@@ -163,8 +156,7 @@ For each milestone in order **M24.0 → M24.1 → … → M28.7**:
    - Run the sub-milestone's `Verify:` command; fix until exit 0.
    - 3 consecutive failures with no forward progress → halt token
      `three-retries-failed`.
-   - Commit with `feat(m{N}): <sub-milestone short title>` + Co-Authored-By
-     Claude line.
+   - Commit with `feat(m{N}): <sub-milestone short title>`.
 4. After all sub-milestones in the milestone are done, run the **full Gate
    block** (every checkbox in PLAN.md) as shell. Mark each `[x]` **only after
    its command passes**. Commit `chore(plan): mark M{N} gate complete`.
@@ -381,9 +373,6 @@ resume.
 - **The condition is short and transcript-checkable.** The evaluator reads
   text; that's all it can see. Success and halt are spelled out as exact
   tokens so detection is mechanical, not interpretive.
-- **GOAL.md is the per-turn manual, not the condition.** The 4000-char
-  ceiling is on the condition; the manual can be as long as needed and lives
-  in the repo where every turn re-reads it.
 - **Halts are tokens, not narrative.** "I'm stuck" wouldn't terminate the
   loop because the evaluator would just say "not met, continue." The
   enumerated tokens make halts deterministic.
@@ -403,7 +392,7 @@ Everything below this line is what the human pastes into `/goal`. It is kept
 ```
 Phase 6 autonomous run for Ripley (Tauri 2 UI rewrite, milestones M24-M28).
 
-OPERATING MANUAL: Claude must read /Users/jack/src/github.com/agentstation/ripley/GOAL.md at the start of every turn before doing any other work. That file contains the turn-start ritual, turn-end ritual, halt token grammar, source-of-truth precedence, per-milestone protocol, acceptance commands, and binding negatives. Follow it exactly.
+OPERATING MANUAL: Load GOAL.md from this worktree at startup, after context loss, or when it changes. Follow its precedence, halt rules, milestone protocol, acceptance commands, and binding negatives.
 
 THE GOAL IS MET when the most recent assistant turn contains, on its own line, ANY of:
 (A) The exact string: Phase 6 complete. Release v0.6.0 cut.
@@ -420,13 +409,12 @@ OPERATING SUMMARY (full version in GOAL.md):
 
 Source-of-truth precedence: PLAN.md > STACK_DECISION.md > UX_DESIGN.md > DESIGN.md > CLAUDE.md > WORKFLOW.md / UI.md / SETTINGS.md / ARCHITECTURE.md. Judgment calls -> apps/desktop/DESIGN_NOTES.md.
 
-Per-milestone protocol (M24.0 -> M24.7 -> M25 -> M26 -> M27 -> M28): branch feat/m{N}-<kebab>; implement sub-milestones in PLAN.md order with Verify: exit 0 each step (3 no-progress failures -> halt three-retries-failed); full Gate to 0 then mark [x]; Conventional Commits + Co-Authored-By Claude; gh pr create (title M{N}: <title>, body = Gate + test summary); gh run watch; gh pr merge --squash --delete-branch. After M28 merges: run every acceptance command in GOAL.md to 0, git tag -s v0.6.0, git push --tags, emit success token.
+Per-milestone protocol (M24.0 -> M24.7 -> M25 -> M26 -> M27 -> M28): branch feat/m{N}-<kebab>; implement sub-milestones in PLAN.md order with Verify: exit 0 each step (3 no-progress failures -> halt three-retries-failed); full Gate to 0 then mark [x]; Conventional Commits; gh pr create (title M{N}: <title>, body = Gate + test summary); gh run watch; gh pr merge --squash --delete-branch. After M28 merges: run every acceptance command in GOAL.md to 0, git tag -s v0.6.0, git push --tags, emit success token.
 
-Turn-start: cat GOAL.md; git log --oneline -20; git branch --show-current && git status; gh pr list --state open --author @me; scan PLAN.md M24+ Gates for lowest-numbered [ ]; emit STATUS line.
+Turn-start: Refresh branch, worktree, current commit, PR and gate state as needed. Follow section 4 and check the turn limit.
 
 Turn-end: ONE of: (commit + push progress + 1-line summary, with no dangling background shells) OR (emit halt token) OR (emit success token). Increment apps/desktop/.ripley-agent/turns at turn-end.
 
 Binding negatives (any violation -> emit [HALT-AND-WAIT: binding-negative-violation] <which rule> and back out the change): no push-to-main; no force-push; no --no-verify; no [x] before its verify passes; no unauthorized deps (only @playwright/test, @axe-core/playwright, playwright-lighthouse, eslint-plugin-jsx-a11y pre-authorized beyond what is already locked); no edits to ripley-ipc::protocol semantics; no deleting tests/fixtures/; no history rewrite; no DB mocking in DB-hitting tests; no npm/yarn; no hex outside apps/desktop/src/styles/theme.css; no hand-written invoke<T>(); no ghost // removed comments; no decorative/multi-paragraph docstrings; no Chrome MCP in CI; no Playwright as substitute for native macOS cold-path latency measurement.
 
-ultrathink. Read GOAL.md every turn.
 ```
