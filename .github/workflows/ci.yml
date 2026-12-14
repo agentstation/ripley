@@ -125,7 +125,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-22.04, windows-latest]
+        # Work around WebView2 session startup on the 2025 image.
+        # Revisit when MicrosoftEdge/WebView2Feedback#5415 is resolved.
+        os: [ubuntu-22.04, windows-2022]
     steps:
       - uses: actions/checkout@v4
 
@@ -165,7 +167,7 @@ jobs:
         # when the runner's msedgedriver drifts from the installed WebView2 build.
         # msedgedriver-tool downloads a matching driver and puts it on PATH.
         # https://v2.tauri.app/develop/tests/webdriver/ci/
-        if: matrix.os == 'windows-latest'
+        if: matrix.os == 'windows-2022'
         shell: pwsh
         run: |
           cargo install --git https://github.com/chippers/msedgedriver-tool --locked
@@ -217,7 +219,7 @@ jobs:
         run: xvfb-run -a --server-args="-screen 0 1920x1080x24" pnpm -F desktop test:e2e
 
       - name: Kill stale drivers (Windows)
-        if: matrix.os == 'windows-latest'
+        if: matrix.os == 'windows-2022'
         shell: pwsh
         # Prevents tauri-apps/tauri#8610-class userdata-lock crashes between runs.
         run: |
@@ -227,7 +229,7 @@ jobs:
       - name: Probe ripley-desktop standalone start (Windows)
         # Distinguishes "binary itself crashes" from "msedgedriver protocol gap".
         # Launches the binary, waits 5s, then kills it. Non-zero exit captured.
-        if: matrix.os == 'windows-latest'
+        if: matrix.os == 'windows-2022'
         shell: pwsh
         env:
           RIPLEY_E2E: "1"
@@ -253,7 +255,7 @@ jobs:
           Get-Content desktop-probe.err -ErrorAction SilentlyContinue
 
       - name: Run WebdriverIO e2e (Windows)
-        if: matrix.os == 'windows-latest'
+        if: matrix.os == 'windows-2022'
         env:
           RIPLEY_SKIP_BUILD: "1"
           RIPLEY_E2E: "1"
