@@ -111,7 +111,7 @@ pub async fn update_source(
         Some((rules, new_etag)) => {
             let count = rules.len();
             source.rule_count = count;
-            source.last_fetched = Some(chrono::Utc::now().to_rfc3339());
+            source.last_fetched = Some(jiff::Timestamp::now().to_string().replace('Z', "+00:00"));
             source.etag = new_etag;
             Ok(count)
         }
