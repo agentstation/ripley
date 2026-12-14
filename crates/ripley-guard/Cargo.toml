@@ -44,7 +44,7 @@ path = "src/bin/ripley-script-shell.rs"
 [dependencies]
 ripley-core = { workspace = true }
 anyhow = { workspace = true }
-chrono = { workspace = true }
+jiff = { workspace = true }
 clap = { workspace = true }
 colored = { workspace = true }
 serde = { workspace = true }

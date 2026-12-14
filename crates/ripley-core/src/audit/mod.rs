@@ -105,7 +105,7 @@ pub fn run_audit(home: &std::path::Path) -> AuditReport {
 
     AuditReport {
         categories,
-        timestamp: chrono::Utc::now().to_rfc3339(),
+        timestamp: jiff::Timestamp::now().to_string().replace('Z', "+00:00"),
     }
 }
 

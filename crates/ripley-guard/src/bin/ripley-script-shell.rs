@@ -270,7 +270,7 @@ fn log_decision(script: &str, action: &str, result: &analyzer::AnalysisResult, p
     let lifecycle = std::env::var("npm_lifecycle_event").unwrap_or_default();
 
     let entry = serde_json::json!({
-        "timestamp": chrono::Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Secs, true),
+        "timestamp": format!("{:.0}", jiff::Timestamp::now()),
         "package": package,
         "version": version,
         "script": if lifecycle.is_empty() {
@@ -317,7 +317,7 @@ fn log_sandbox_result(script: &str, result: &SandboxResult) {
         .collect();
 
     let entry = serde_json::json!({
-        "timestamp": chrono::Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Secs, true),
+        "timestamp": format!("{:.0}", jiff::Timestamp::now()),
         "package": package,
         "version": version,
         "script": if lifecycle.is_empty() {
@@ -365,7 +365,7 @@ fn log_behavioral_report(report: &behavioral::BehavioralReport) {
         .collect();
 
     let entry = serde_json::json!({
-        "timestamp": chrono::Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Secs, true),
+        "timestamp": format!("{:.0}", jiff::Timestamp::now()),
         "package": report.package,
         "version": report.version,
         "ecosystem": report.ecosystem.to_string(),

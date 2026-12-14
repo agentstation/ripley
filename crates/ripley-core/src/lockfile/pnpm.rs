@@ -8,11 +8,11 @@ use crate::types::{Ecosystem, Severity};
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct PnpmLock {
-    lockfile_version: serde_yaml::Value,
+    lockfile_version: yaml_serde::Value,
     #[serde(default)]
     packages: Option<BTreeMap<String, PnpmPackageEntry>>,
     #[serde(default)]
-    snapshots: Option<BTreeMap<String, serde_yaml::Value>>,
+    snapshots: Option<BTreeMap<String, yaml_serde::Value>>,
 }
 
 #[derive(Deserialize, Default)]
@@ -38,11 +38,11 @@ struct PnpmResolution {
 
 pub fn parse_pnpm_lock(content: &str) -> Result<ParsedLockfile, LockfileError> {
     let lock: PnpmLock =
-        serde_yaml::from_str(content).map_err(|e| LockfileError::Parse(e.to_string()))?;
+        yaml_serde::from_str(content).map_err(|e| LockfileError::Parse(e.to_string()))?;
 
     let is_v9 = match &lock.lockfile_version {
-        serde_yaml::Value::String(s) => s.starts_with('9'),
-        serde_yaml::Value::Number(n) => n.as_f64().is_some_and(|v| v >= 9.0),
+        yaml_serde::Value::String(s) => s.starts_with('9'),
+        yaml_serde::Value::Number(n) => n.as_f64().is_some_and(|v| v >= 9.0),
         _ => false,
     };
 
